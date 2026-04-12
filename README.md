@@ -1,48 +1,174 @@
-# TMDB Simple NextJS app + TypeScript
+# 🎬 TMDB Explorer — Minimal Movie Browser
 
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+A modern, minimalist movie browsing experience built with **Next.js (App Router)**, **Tailwind CSS**, and **The Movie Database (TMDB)** API.
 
-## Getting Started
+Designed to be fast, clean, and distraction-free — a simple way to explore what’s popular right now.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
+## ✨ Features
+
+- 🎥 Browse **popular movies** from TMDB
+- 🎬 Cinematic **movie detail pages** (full-screen layout)
+- ⚡ Server-side data fetching with **ISR (revalidation)**
+- 🎨 Minimal UI with **Tailwind CSS v4**
+- 🖼️ Optimized images using `next/image`
+- 📱 Fully responsive design
+- 🌙 Dark, modern aesthetic
+
+---
+
+## 🧱 Tech Stack
+
+- Next.js (App Router)
+- React 19
+- TypeScript
+- Tailwind CSS v4
+- TMDB API
+
+---
+
+## 📁 Project Structure
+
+```
+src/
+  app/
+    layout.tsx
+    page.tsx
+    movies/[id]/page.tsx
+  components/
+    hero.tsx
+    movie-card.tsx
+    movie-grid.tsx
+    section-header.tsx
+    footer.tsx
+  lib/
+    tmdb.ts
+    utils.ts
+  types/
+    movie.ts
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🚀 Getting Started
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+### 1. Clone the repository
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+```
+git clone https://github.com/jhonnierandrey/tmdb-nxt.git
+cd tmdb-nxt
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+### 2. Install dependencies
 
-## Learn More
+```
+npm install
+```
 
-To learn more about Next.js, take a look at the following resources:
+### 3. Add environment variables
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Create a `.env.local` file in the root:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+```
+TMDB_API_KEY=your_tmdb_api_key_here
+```
 
-## Deploy on Vercel
+You can get your API key from:
+https://www.themoviedb.org/settings/api
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+### 4. Run the development server
 
-## Credits
+```
+npm run dev
+```
 
-Project created following [Next.js 13 Crash Course | Learn How To Build Full Stack Apps!](https://www.youtube.com/watch?v=T63nY70eZF0)
+Open:
+http://localhost:3000
 
-Added TS due personal preference and avoided Tailwind.
+---
 
-Use of [The Movie Database's Data](https://www.themoviedb.org/)
+## 🔄 Data Fetching Strategy
+
+This project uses **server-side fetching with ISR**:
+
+```
+next: { revalidate: 21600 } // 6 hours
+```
+
+This means:
+
+- ⚡ Fast responses (cached)
+- 🔄 Data updates automatically
+- 💸 No unnecessary API calls
+
+---
+
+## 🎨 Design Philosophy
+
+The goal of this project is to stay:
+
+- **Minimal** → no clutter, only essential info
+- **Fast** → server-rendered + optimized images
+- **Readable** → strong typography & spacing
+- **Cinematic** → immersive movie detail pages
+
+Think:
+“Netflix feel, but lighter and cleaner”
+
+---
+
+## 📸 Screens
+
+- 🏠 Home → Featured movie + grid of popular titles
+- 🎬 Detail → Full-screen cinematic layout with backdrop
+
+---
+
+## 🔧 Customization Ideas
+
+Some easy upgrades you can add:
+
+- 🔍 Search movies
+- 🎭 Filter by genre
+- 📅 Upcoming / Top Rated toggle
+- ❤️ Favorites (localStorage)
+- 🌍 Language / region selector
+- 🎞️ Similar movies section
+
+---
+
+## 🧠 Notes
+
+- All TMDB requests are handled server-side (`lib/tmdb.ts`)
+- Types are centralized in `types/movie.ts`
+- UI is fully Tailwind-based (no external UI libraries)
+- Designed to be easily extendable
+
+---
+
+## 📦 Deployment
+
+Recommended: Vercel
+
+```
+npm run build
+npm start
+```
+
+Or deploy directly via:
+https://vercel.com/new
+
+---
+
+## 🙌 Credits
+
+- Data provided by The Movie Database (TMDB)
+- Built with Next.js
+
+## 📄 License
+
+This project is for educational and personal use.  
+TMDB data is subject to their terms of use.
