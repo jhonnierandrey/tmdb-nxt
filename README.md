@@ -1,174 +1,85 @@
-# 🎬 TMDB Explorer — Minimal Movie Browser
+# TMDB Explorer
 
-A modern, minimalist movie browsing experience built with **Next.js (App Router)**, **Tailwind CSS**, and **The Movie Database (TMDB)** API.
+A movie browser built with Next.js and [The Movie Database (TMDB)](https://www.themoviedb.org/) API. It shows popular movies that are already released separately from those still to come, with a detail page for each.
 
-Designed to be fast, clean, and distraction-free — a simple way to explore what’s popular right now.
+## Features
 
----
+- Slider with the five most popular released movies
+- Released movies, most popular first, with their rating
+- Upcoming movies, soonest first, with their release date
+- Movie pages with release status, rating, genres, runtime and overview
+- Cast, director and writers, each linked to a Google search
+- Trailers, where to watch in the US, and similar movies
+- US release dates
+- Parallax hero artwork
+- Lazy-loaded images and a gentle fade-in on scroll, turned off for visitors who prefer reduced motion
+- Loading placeholders, an error page with retry, and a VHS-style "not found" page
+- Server-side data fetching, cached for 6 hours
+- Responsive layout
 
-## ✨ Features
+## Tech stack
 
-- 🎥 Browse **popular movies** from TMDB
-- 🎬 Cinematic **movie detail pages** (full-screen layout)
-- ⚡ Server-side data fetching with **ISR (revalidation)**
-- 🎨 Minimal UI with **Tailwind CSS v4**
-- 🖼️ Optimized images using `next/image`
-- 📱 Fully responsive design
-- 🌙 Dark, modern aesthetic
-
----
-
-## 🧱 Tech Stack
-
-- Next.js (App Router)
-- React 19
+- [Next.js 16](https://nextjs.org/) (App Router) and React 19
 - TypeScript
-- Tailwind CSS v4
-- TMDB API
+- Tailwind CSS 4
+- Jest
 
----
+## Requirements
 
-## 📁 Project Structure
+- Node.js 20.9 or newer (Node.js 20, 22, 24 or later)
+- A free [TMDB API key](https://www.themoviedb.org/settings/api)
+- Internet access when building, for TMDB data and Google Fonts
 
-```
-src/
-  app/
-    layout.tsx
-    page.tsx
-    movies/[id]/page.tsx
-  components/
-    hero.tsx
-    movie-card.tsx
-    movie-grid.tsx
-    section-header.tsx
-    footer.tsx
-  lib/
-    tmdb.ts
-    utils.ts
-  types/
-    movie.ts
-```
+## Getting started
 
----
-
-## 🚀 Getting Started
-
-### 1. Clone the repository
-
-```
+```bash
 git clone https://github.com/jhonnierandrey/tmdb-nxt.git
 cd tmdb-nxt
-```
-
-### 2. Install dependencies
-
-```
 npm install
+cp .env.example .env.local
 ```
 
-### 3. Add environment variables
+Add your API key to `.env.local`, then start the development server:
 
-Create a `.env.local` file in the root:
-
-```
-TMDB_API_KEY=your_tmdb_api_key_here
-```
-
-You can get your API key from:
-https://www.themoviedb.org/settings/api
-
----
-
-### 4. Run the development server
-
-```
+```bash
 npm run dev
 ```
 
-Open:
-http://localhost:3000
+Open [http://localhost:3000](http://localhost:3000).
 
----
+## Environment variables
 
-## 🔄 Data Fetching Strategy
+| Name | Required | Description |
+| --- | --- | --- |
+| `API_KEY` | Yes | TMDB API key (v3 auth). Only used on the server. |
 
-This project uses **server-side fetching with ISR**:
+## Scripts
 
-```
-next: { revalidate: 21600 } // 6 hours
-```
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm start` | Serve the production build |
+| `npm test` | Run the tests once |
+| `npm run test:watch` | Run the tests on every change |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Check types |
 
-This means:
+## Documentation
 
-- ⚡ Fast responses (cached)
-- 🔄 Data updates automatically
-- 💸 No unnecessary API calls
+- [Architecture](docs/architecture.md): project structure, data flow, caching and error handling
+- [Design](docs/design.md): colours, typography, motion and accessibility
+- [Contributing](docs/contributing.md): workflow, tests and releases
+- [Changelog](CHANGELOG.md)
 
----
+## Deployment
 
-## 🎨 Design Philosophy
+The app runs on any host that supports Next.js, such as [Vercel](https://vercel.com/new). Set `API_KEY` in the host's environment before building.
 
-The goal of this project is to stay:
+## Credits
 
-- **Minimal** → no clutter, only essential info
-- **Fast** → server-rendered + optimized images
-- **Readable** → strong typography & spacing
-- **Cinematic** → immersive movie detail pages
+Data and images come from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Data on where to watch comes from [JustWatch](https://www.justwatch.com/).
 
-Think:
-“Netflix feel, but lighter and cleaner”
+## License
 
----
-
-## 📸 Screens
-
-- 🏠 Home → Featured movie + grid of popular titles
-- 🎬 Detail → Full-screen cinematic layout with backdrop
-
----
-
-## 🔧 Customization Ideas
-
-Some easy upgrades you can add:
-
-- 🔍 Search movies
-- 🎭 Filter by genre
-- 📅 Upcoming / Top Rated toggle
-- ❤️ Favorites (localStorage)
-- 🌍 Language / region selector
-- 🎞️ Similar movies section
-
----
-
-## 🧠 Notes
-
-- All TMDB requests are handled server-side (`lib/tmdb.ts`)
-- Types are centralized in `types/movie.ts`
-- UI is fully Tailwind-based (no external UI libraries)
-- Designed to be easily extendable
-
----
-
-## 📦 Deployment
-
-Recommended: Vercel
-
-```
-npm run build
-npm start
-```
-
-Or deploy directly via:
-https://vercel.com/new
-
----
-
-## 🙌 Credits
-
-- Data provided by The Movie Database (TMDB)
-- Built with Next.js
-
-## 📄 License
-
-This project is for educational and personal use.  
-TMDB data is subject to their terms of use.
+This project is for educational and personal use. TMDB data is subject to TMDB's terms of use.
