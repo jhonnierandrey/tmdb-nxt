@@ -1,9 +1,34 @@
-import Image from "next/image";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { getBackdropUrl, getMovieDetails, getPosterUrl } from "@/lib/tmdb";
-import { formatRuntime, getYear } from "@/lib";
+import { CastList } from "@/components/cast-list";
+import { CrewLine } from "@/components/crew-line";
+import { FadeImage } from "@/components/fade-image";
+import { HeroBackdrop } from "@/components/hero-backdrop";
+import { MovieGrid } from "@/components/movie-grid";
+import { Rating } from "@/components/rating";
+import { SectionHeader } from "@/components/section-header";
+import { TrailerButton } from "@/components/trailer-button";
+import { WatchProviders } from "@/components/watch-providers";
+import {
+  formatDate,
+  formatRuntime,
+  getBackdropUrl,
+  getMovieDetails,
+  getPosterUrl,
+  getRegionalRelease,
+  getWatchOptions,
+  isUpcoming,
+  pickCrew,
+  pickSimilarMovies,
+  pickTrailerKey,
+  REGION,
+  TMDBError,
+} from "@/lib";
+
+// Fills every row of the 2, 3 and 6 column grid.
+const SIMILAR_COUNT = 6;
 
 type PageProps = {
   params: Promise<{
@@ -11,104 +36,157 @@ type PageProps = {
   }>;
 };
 
-export default async function MovieDetailsPage({ params }: PageProps) {
-  const { id } = await params;
-
-  let movie;
+async function loadMovie(id: string) {
+  // Other words would reach list endpoints such as /movie/popular.
+  if (!/^\d+$/.test(id)) notFound();
 
   try {
-    movie = await getMovieDetails(id);
-  } catch {
-    notFound();
+    return await getMovieDetails(id);
+  } catch (error) {
+    if (error instanceof TMDBError && error.status === 404) notFound();
+    throw error;
   }
+}
 
-  const poster = getPosterUrl(movie.poster_path, "w500");
-  const backdrop = getBackdropUrl(movie.backdrop_path, "w1280");
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { id } = await params;
+  const movie = await loadMovie(id);
+  const image = getBackdropUrl(movie.backdrop_path);
+  const description = movie.overview || undefined;
+
+  return {
+    title: movie.title,
+    description,
+    openGraph: {
+      title: movie.title,
+      description,
+      images: image ? [image] : undefined,
+    },
+  };
+}
+
+export default async function MovieDetailsPage({ params }: PageProps) {
+  const { id } = await params;
+  const movie = await loadMovie(id);
+
+  const poster = getPosterUrl(movie.poster_path);
+  const backdrop = getBackdropUrl(movie.backdrop_path, "original");
+  const release = getRegionalRelease(movie);
+  const upcoming = isUpcoming({
+    release_date: release.date,
+    status: movie.status,
+  });
+  const trailerKey = pickTrailerKey(movie);
+  const similar = pickSimilarMovies(movie, SIMILAR_COUNT);
 
   return (
-    <main className="min-h-screen bg-neutral-950 text-white">
-      <section className="relative isolate flex min-h-screen w-full overflow-hidden border-b border-white/10">
-        <div className="absolute inset-0">
-          {backdrop ? (
-            <Image
-              src={backdrop}
-              alt={movie.title}
+    <main>
+      <div className="relative h-[56vw] max-h-[68svh] overflow-hidden">
+        <HeroBackdrop src={backdrop} preload className="object-[50%_20%]" />
+        <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-neutral-950 via-neutral-950/70 to-transparent" />
+      </div>
+
+      <div className="relative mx-auto -mt-20 grid max-w-7xl grid-cols-[112px_1fr] gap-x-5 gap-y-8 px-4 pb-16 md:-mt-48 md:grid-cols-[280px_1fr] md:gap-x-10 md:px-6 short:-mt-24 short:grid-cols-[160px_1fr]">
+        <div className="relative aspect-[2/3] self-start overflow-hidden rounded-lg bg-neutral-800 shadow-2xl md:row-span-2">
+          {poster ? (
+            <FadeImage
+              src={poster}
+              alt={`${movie.title} poster`}
               fill
-              priority
-              className="object-cover opacity-30"
-              sizes="100vw"
+              className="object-cover"
+              sizes="(max-width: 768px) 112px, 280px"
             />
           ) : (
-            <div className="h-full w-full bg-neutral-900" />
+            <div className="flex h-full items-center justify-center p-3 text-center text-sm text-neutral-300">
+              No poster available
+            </div>
           )}
-
-          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/80 to-black/60" />
         </div>
 
-        <div className="relative flex w-full items-center px-6 py-10 md:px-12 lg:px-20">
-          <div className="grid w-full max-w-7xl grid-cols-1 gap-10 md:grid-cols-[320px_1fr]">
-            {/* Poster */}
-            <div className="mx-auto w-full max-w-[320px]">
-              <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border border-white/10 shadow-2xl">
-                {poster ? (
-                  <Image
-                    src={poster}
-                    alt={movie.title}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 70vw, 320px"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-sm text-neutral-500">
-                    No poster available
-                  </div>
-                )}
-              </div>
-            </div>
+        <div className="self-end">
+          <h1 className="font-display text-4xl leading-[0.95] font-extrabold text-balance md:text-7xl short:text-5xl">
+            {movie.title}
+          </h1>
+          {movie.tagline ? (
+            <p className="mt-2 text-neutral-200 md:mt-3 md:text-xl">
+              {movie.tagline}
+            </p>
+          ) : null}
+        </div>
 
-            {/* Content */}
-            <div className="flex flex-col justify-center">
-              <Link
-                href="/"
-                className="mb-6 inline-flex w-fit items-center text-sm text-neutral-300 hover:text-white"
-              >
-                ← Back
-              </Link>
+        <div className="col-span-2 md:col-span-1">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {upcoming ? (
+              <span className="rounded bg-marquee px-2 py-0.5 font-semibold text-black">
+                Upcoming
+              </span>
+            ) : (
+              <Rating movie={movie} showVotes />
+            )}
+            <span>
+              {release.date
+                ? `${upcoming ? "Releases" : "Released"} ${formatDate(release.date)}${release.isRegional ? ` (${REGION})` : ""}`
+                : "Release date to be announced"}
+            </span>
+            {movie.runtime ? <span>{formatRuntime(movie.runtime)}</span> : null}
+          </div>
 
-              <p className="mb-3 text-xs uppercase tracking-[0.25em] text-neutral-400">
-                {movie.original_language.toUpperCase()} •{" "}
-                {getYear(movie.release_date)}
-              </p>
+          {movie.genres.length ? (
+            <p className="mt-3 text-neutral-300">
+              {movie.genres.map((genre) => genre.name).join(", ")}
+            </p>
+          ) : null}
 
-              <h1 className="text-4xl font-semibold tracking-tight md:text-6xl">
-                {movie.title}
-              </h1>
+          <p className="mt-6 max-w-[65ch] text-lg leading-relaxed text-neutral-200">
+            {movie.overview || "No overview available for this movie yet."}
+          </p>
 
-              {movie.tagline && (
-                <p className="mt-3 text-lg italic text-neutral-300">
-                  {movie.tagline}
-                </p>
-              )}
+          <div className="mt-5">
+            <CrewLine
+              label="Directed by"
+              role="director"
+              people={pickCrew(movie, ["Director"])}
+            />
+            <CrewLine
+              label="Written by"
+              role="writer"
+              people={pickCrew(movie, ["Writer", "Screenplay"])}
+            />
+          </div>
 
-              <div className="mt-6 flex flex-wrap gap-3 text-sm">
-                <span className="rounded-full bg-white/10 px-3 py-1.5">
-                  ⭐ {movie.vote_average.toFixed(1)}
-                </span>
-
-                {movie.runtime && (
-                  <span className="rounded-full bg-white/10 px-3 py-1.5">
-                    {formatRuntime(movie.runtime)}
-                  </span>
-                )}
-              </div>
-
-              <p className="mt-8 max-w-2xl text-neutral-300 leading-7">
-                {movie.overview}
-              </p>
-            </div>
+          <div className="mt-6 flex flex-wrap gap-3">
+            {trailerKey ? (
+              <TrailerButton
+                videoKey={trailerKey}
+                title={movie.title}
+                primary
+              />
+            ) : null}
+            <Link
+              href={upcoming ? "/#upcoming" : "/#released"}
+              className="inline-flex min-h-12 items-center rounded-lg border border-white/25 px-6 font-semibold transition hover:border-white/60 hover:bg-white/10 active:scale-[0.97]"
+            >
+              {upcoming ? "Browse upcoming movies" : "Browse released movies"}
+            </Link>
           </div>
         </div>
-      </section>
+      </div>
+
+      <WatchProviders options={getWatchOptions(movie)} region={REGION} />
+
+      <CastList cast={movie.credits.cast} />
+
+      {similar.length ? (
+        <section className="mx-auto max-w-7xl px-4 pb-16 md:px-6 md:pb-20">
+          <SectionHeader
+            title="More like this"
+            description={`Picked for people who like ${movie.title}.`}
+          />
+          <MovieGrid movies={similar} />
+        </section>
+      ) : null}
     </main>
   );
 }

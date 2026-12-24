@@ -1,48 +1,20 @@
-import Image from "next/image";
+import { Reveal } from "./reveal";
 
 type SectionHeaderProps = {
-  eyebrow?: string;
   title: string;
   description?: string;
-  logoSrc?: string;
-  logoAlt?: string;
 };
 
-export function SectionHeader({
-  eyebrow,
-  title,
-  description,
-  logoSrc = "/icon-512.png",
-  logoAlt = "Project logo",
-}: SectionHeaderProps) {
+export function SectionHeader({ title, description }: SectionHeaderProps) {
   return (
-    <div className="mb-6 md:mb-8">
-      {eyebrow ? (
-        <p className="text-xs uppercase tracking-[0.2em] text-neutral-400">
-          {eyebrow}
-        </p>
-      ) : null}
-
-      <div className="mt-2 flex items-center gap-3">
-        <Image
-          src={logoSrc}
-          alt={logoAlt}
-          width={36}
-          height={36}
-          className="h-9 w-9 rounded-xl border border-white/10 object-cover"
-          priority
-        />
-
-        <h2 className="text-2xl font-semibold tracking-tight text-white md:text-3xl">
-          {title}
-        </h2>
-      </div>
+    <Reveal className="mb-6 md:mb-8">
+      <h2 className="font-display text-5xl leading-none font-extrabold md:text-6xl">
+        {title}
+      </h2>
 
       {description ? (
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-neutral-400 md:text-base">
-          {description}
-        </p>
+        <p className="mt-2 text-neutral-300">{description}</p>
       ) : null}
-    </div>
+    </Reveal>
   );
 }
